@@ -1,65 +1,167 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { useState, useCallback } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Slider } from '@/components/ui/slider'
+import { Copy, RefreshCw } from 'lucide-react'
+
+export default function PasswordGenerator() {
+  const [password, setPassword] = useState('')
+  const [length, setLength] = useState([16])
+  const [includeUppercase, setIncludeUppercase] = useState(true)
+  const [includeLowercase, setIncludeLowercase] = useState(true)
+  const [includeNumbers, setIncludeNumbers] = useState(true)
+  const [includeSymbols, setIncludeSymbols] = useState(true)
+  const [copied, setCopied] = useState(false)
+
+  const generatePassword = useCallback(() => {
+    let charset = ''
+    if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz'
+    if (includeNumbers) charset += '0123456789'
+    if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?'
+
+    if (charset === '') {
+      setPassword('')
+      return
+    }
+
+    let generatedPassword = ''
+    for (let i = 0; i < length[0]; i++) {
+      generatedPassword += charset.charAt(Math.floor(Math.random() * charset.length))
+    }
+    setPassword(generatedPassword)
+    setCopied(false)
+  }, [length, includeUppercase, includeLowercase, includeNumbers, includeSymbols])
+
+  const copyToClipboard = async () => {
+    if (!password) return
+    
+    try {
+      await navigator.clipboard.writeText(password)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy password:', err)
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold">Password Generator</CardTitle>
+          <CardDescription>
+            Create strong, secure passwords with customizable options
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Password Display */}
+          <div className="space-y-2">
+            <Label htmlFor="password">Generated Password</Label>
+            <div className="flex gap-2">
+              <Input
+                id="password"
+                type="text"
+                value={password}
+                placeholder="Click generate to create password"
+                readOnly
+                className="font-mono"
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={copyToClipboard}
+                disabled={!password}
+              >
+                <Copy className="h-4 w-4" />
+              </Button>
+            </div>
+            {copied && (
+              <p className="text-sm text-green-600">Password copied to clipboard!</p>
+            )}
+          </div>
+
+          {/* Password Length */}
+          <div className="space-y-2">
+            <Label htmlFor="length">Password Length: {length[0]}</Label>
+            <Slider
+              id="length"
+              min={4}
+              max={32}
+              step={1}
+              value={length}
+              onValueChange={setLength}
+              className="w-full"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>4</span>
+              <span>32</span>
+            </div>
+          </div>
+
+          {/* Character Options */}
+          <div className="space-y-3">
+            <Label>Include Characters</Label>
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="uppercase"
+                  checked={includeUppercase}
+                  onCheckedChange={(checked) => setIncludeUppercase(checked === true)}
+                />
+                <Label htmlFor="uppercase" className="text-sm font-normal">
+                  Uppercase Letters (A-Z)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="lowercase"
+                  checked={includeLowercase}
+                  onCheckedChange={(checked) => setIncludeLowercase(checked === true)}
+                />
+                <Label htmlFor="lowercase" className="text-sm font-normal">
+                  Lowercase Letters (a-z)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="numbers"
+                  checked={includeNumbers}
+                  onCheckedChange={(checked) => setIncludeNumbers(checked === true)}
+                />
+                <Label htmlFor="numbers" className="text-sm font-normal">
+                  Numbers (0-9)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="symbols"
+                  checked={includeSymbols}
+                  onCheckedChange={(checked) => setIncludeSymbols(checked === true)}
+                />
+                <Label htmlFor="symbols" className="text-sm font-normal">
+                  Symbols (!@#$%^&*)
+                </Label>
+              </div>
+            </div>
+          </div>
+
+          {/* Generate Button */}
+          <Button 
+            onClick={generatePassword} 
+            className="w-full"
+            disabled={!includeUppercase && !includeLowercase && !includeNumbers && !includeSymbols}
           >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Generate Password
+          </Button>
+        </CardContent>
+      </Card>
     </div>
-  );
+  )
 }
